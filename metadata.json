@@ -1,0 +1,6 @@
+{
+  "name": "Litigation Transcript Analysis System",
+  "description": "An interactive legal litigation workbench and forensic linguistic system for auditing, correcting, and mapping court transcripts across six analytic stages: formatting, linguistic profiling, compliance auditing, Master Issue Registry, appellate reporting, and Q/A self-auditing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
