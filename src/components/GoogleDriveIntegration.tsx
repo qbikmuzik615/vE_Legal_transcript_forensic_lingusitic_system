@@ -856,6 +856,17 @@ export const GoogleDriveIntegration: React.FC<GoogleDriveIntegrationProps> = ({
               </div>
             )}
             
+            {!needsAuth && (
+              <button
+                onClick={showPicker}
+                className="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-mono font-bold text-xs uppercase rounded-xl flex items-center space-x-1.5 transition cursor-pointer shadow-sm border border-blue-500"
+                title="Launch elegant Google Picker popup window"
+              >
+                <FolderOpen className="w-3.5 h-3.5" />
+                <span>Google Picker</span>
+              </button>
+            )}
+
             <button
               onClick={handleBindPreloadedKnowledge}
               className="px-3 py-1.5 bg-slate-950 hover:bg-slate-900 border border-slate-800 text-slate-350 hover:text-teal-400 rounded-xl text-xs font-mono uppercase flex items-center space-x-1.5 transition"

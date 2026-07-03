@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { MASTER_ISSUE_REGISTRY } from '../analysis/issueRegistry';
-import { ShieldAlert, AlertCircle, Info, Filter, ArrowRight, CornerDownRight, Quote } from 'lucide-react';
+import { ShieldAlert, AlertCircle, Info, Filter, ArrowRight, Download, CornerDownRight, Quote } from 'lucide-react';
 
 export const Stage4Registry: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
@@ -10,7 +10,7 @@ export const Stage4Registry: React.FC = () => {
   // Categories
   const categories = ['ALL', 'FACTUAL', 'LEGAL', 'PROCEDURAL', 'ETHICAL', 'EVIDENTIARY', 'CREDIBILITY', 'STRATEGIC'];
   // Severities
-  const severities = ['ALL', 'CRITICAL', 'MODERATE', 'MINOR', 'INFORMATIONAL'];
+  const severities = ['ALL', 'CRITICAL', 'MODERATE', 'MINOR'];
 
   const filteredIssues = MASTER_ISSUE_REGISTRY.filter((issue) => {
     const matchesCategory = selectedCategory === 'ALL' || issue.category === selectedCategory;
@@ -21,46 +21,80 @@ export const Stage4Registry: React.FC = () => {
   const getSeverityIcon = (level: string) => {
     switch (level) {
       case 'CRITICAL':
-        return <ShieldAlert className="w-4 h-4 text-rose-500" />;
+        return <ShieldAlert className="w-4 h-4 text-rose-550" />;
       case 'MODERATE':
-        return <AlertCircle className="w-4 h-4 text-amber-500" />;
+        return <AlertCircle className="w-4 h-4 text-amber-505" />;
       default:
-        return <Info className="w-4 h-4 text-blue-400" />;
+        return <Info className="w-4 h-4 text-teal-400" />;
     }
   };
 
   const getSeverityBadge = (level: string) => {
     switch (level) {
       case 'CRITICAL':
-        return 'bg-rose-500/10 text-rose-400 border-rose-500/20';
+        return 'bg-rose-950/40 text-rose-455 border-rose-900/30';
       case 'MODERATE':
-        return 'bg-amber-400/10 text-amber-400 border-amber-400/20';
+        return 'bg-amber-955/40 text-amber-400 border-amber-900/30';
       case 'MINOR':
-        return 'bg-blue-500/10 text-blue-450 border-blue-550/20';
+        return 'bg-blue-950/30 text-blue-400 border-blue-900/20';
       default:
-        return 'bg-slate-800 text-slate-400 border-slate-700/60';
+        return 'bg-zinc-800 text-zinc-400 border-zinc-700/60';
     }
+  };
+
+  const downloadRegistryReport = () => {
+    const textContent = `# STAGE 4 ISSUE REGISTRY & SPOLIATION LOG\n\n` +
+      MASTER_ISSUE_REGISTRY.map(i => `### ${i.id} [${i.severity}] - ${i.shortDesc}\n` +
+        `- **Category**: ${i.category}\n` +
+        `- **Timestamp**: ${i.timestamp}\n` +
+        `- **Excerpt**: "${i.excerpt}"\n` +
+        `- **Details**: ${i.details}\n` +
+        `- **Remediation recommendations**: ${i.recommendations.join('; ')}`).join('\n\n---\n\n');
+
+    const blob = new Blob([textContent], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `Evidentiary_Issue_Registry.md`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   return (
     <div className="space-y-6">
-      {/* Search filters */}
-      <div className="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-4">
-        {/* Category filters */}
-        <div className="flex flex-col space-y-2">
-          <span className="text-[10px] uppercase font-mono text-slate-500 tracking-wider flex items-center space-x-2">
-            <Filter className="w-3.5 h-3.5" />
-            <span>Filter by Category:</span>
-          </span>
-          <div className="flex flex-wrap gap-1.5">
-            {categories.map((cat) => (
+      
+      {/* Exporter Area */}
+      <div className="bg-gradient-to-r from-teal-950/15 to-zinc-900 border border-zinc-850 rounded-2xl p-4.5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h3 className="text-xs uppercase font-mono font-bold tracking-wider text-teal-400 flex items-center gap-1.5">
+            <ShieldAlert className="w-4 h-4" />
+            <span>Stage 4 Evidentiary Issue Registry Exporter</span>
+          </h3>
+          <p className="text-xs text-zinc-400 font-sans mt-0.5">
+            Systematically cataloging spoliation risk vectors, procedural foreclosure claims, and unsworn hearsay markers.
+          </p>
+        </div>
+        <button
+          onClick={downloadRegistryReport}
+          className="w-full sm:w-auto bg-zinc-90 w hover:bg-zinc-800 border border-zinc-800 text-zinc-300 font-mono text-xs uppercase px-4 py-2 rounded-xl transition cursor-pointer flex items-center justify-center space-x-2"
+        >
+          <Download className="w-3.5 h-3.5 text-teal-400" />
+          <span>Download Issue Registry</span>
+        </button>
+      </div>
+
+      {/* Simplified Filter Bar */}
+      <div className="bg-zinc-900 p-4 rounded-2xl border border-zinc-850 flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[10px] uppercase font-mono text-zinc-500 font-bold flex items-center gap-1"><Filter className="w-3.5 h-3.5" /> Category:</span>
+          <div className="flex flex-wrap gap-1">
+            {categories.slice(0, 5).map((cat) => (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1 text-xs font-mono rounded ${
-                  selectedCategory === cat
-                    ? 'bg-teal-500/10 text-teal-400 font-bold border border-teal-500/20 shadow'
-                    : 'bg-slate-950/60 border border-slate-900 text-slate-400 hover:border-slate-800 hover:text-slate-200'
+                className={`px-2.5 py-1 text-[10px] font-mono rounded-lg border transition-all cursor-pointer ${
+                  selectedCategory === cat ? 'bg-teal-500/10 text-teal-300 border-teal-500/25' : 'bg-zinc-950 text-zinc-450 border-zinc-850 hover:text-zinc-200'
                 }`}
               >
                 {cat}
@@ -69,151 +103,84 @@ export const Stage4Registry: React.FC = () => {
           </div>
         </div>
 
-        {/* Severity filters */}
-        <div className="flex flex-col space-y-2 border-t border-slate-800 pt-3">
-          <span className="text-[10px] uppercase font-mono text-slate-500 tracking-wider flex items-center space-x-2">
-            <Filter className="w-3.5 h-3.5" />
-            <span>Filter by Severity:</span>
-          </span>
-          <div className="flex flex-wrap gap-1.5">
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] uppercase font-mono text-zinc-500 font-bold">Severity:</span>
+          <select
+            value={selectedSeverity}
+            onChange={(e) => setSelectedSeverity(e.target.value)}
+            className="bg-zinc-950 text-zinc-400 border border-zinc-850 rounded-xl text-xs font-mono px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-teal-500 cursor-pointer"
+          >
             {severities.map((sev) => (
-              <button
-                key={sev}
-                onClick={() => setSelectedSeverity(sev)}
-                className={`px-3 py-1 text-xs font-mono rounded ${
-                  selectedSeverity === sev
-                    ? 'bg-teal-500/10 text-teal-400 font-bold border border-teal-500/20 shadow'
-                    : 'bg-slate-950/60 border border-slate-900 text-slate-400 hover:border-slate-800 hover:text-slate-200'
-                }`}
-              >
-                {sev}
-              </button>
+              <option key={sev} value={sev}>{sev === 'ALL' ? 'All Severities' : sev}</option>
             ))}
-          </div>
+          </select>
         </div>
       </div>
 
-      {/* Issues list count header */}
-      <div className="flex justify-between items-center text-xs font-mono text-slate-500 px-1">
-        <span>Issues Flagged Audit Log:</span>
-        <span>Showing {filteredIssues.length} of {MASTER_ISSUE_REGISTRY.length} issues</span>
-      </div>
-
-      {/* Main Issue Expandable Grid */}
+      {/* Interactive Issue List */}
       <div className="space-y-4">
-        {filteredIssues.length === 0 ? (
-          <div className="bg-slate-950 border border-slate-900 text-center py-24 text-slate-500 font-mono text-xs rounded-2xl">
-            No matching legal or procedural issues found with the current filters.
-          </div>
-        ) : (
-          filteredIssues.map((issue) => {
-            const isExpanded = expandedIssue === issue.id;
-            return (
-              <div
-                key={issue.id}
-                className={`bg-slate-900 rounded-2xl border transition-all duration-150 ${
-                  isExpanded ? 'border-teal-500/30 ring-1 ring-teal-500/10 shadow-lg' : 'border-slate-800 hover:border-slate-700/80 shadow'
-                }`}
+        {filteredIssues.map((issue) => {
+          const isExpanded = expandedIssue === issue.id;
+          return (
+            <div
+              key={issue.id}
+              className={`bg-zinc-900 rounded-2xl border transition-all duration-150 ${
+                isExpanded ? 'border-teal-500/35 ring-1 ring-teal-500/5' : 'border-zinc-850 hover:border-zinc-800'
+              }`}
+            >
+              <button
+                onClick={() => setExpandedIssue(isExpanded ? null : issue.id)}
+                className="w-full text-left p-4.5 flex items-start justify-between gap-4 cursor-pointer"
               >
-                {/* Header Collapsed Clicker */}
-                <button
-                  onClick={() => setExpandedIssue(isExpanded ? null : issue.id)}
-                  className="w-full text-left p-4 md:p-5 flex items-start gap-4 focus:outline-none"
-                >
-                  <span className="mt-0.5 shrink-0">{getSeverityIcon(issue.severity)}</span>
-                  <div className="flex-1 space-y-1 ml-1 overflow-hidden">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-slate-500 uppercase">{issue.id}</span>
-                      <span className="font-mono text-[9px] font-bold uppercase tracking-wider bg-slate-950 text-slate-400 px-1.5 py-0.5 rounded leading-none border border-slate-900">
-                        {issue.category}
-                      </span>
-                      <span className={`text-[9px] font-mono leading-none px-1.5 py-0.5 rounded font-bold uppercase tracking-wider border ${getSeverityBadge(issue.severity)}`}>
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="mt-0.5 shrink-0">{getSeverityIcon(issue.severity)}</div>
+                  <div className="min-w-0">
+                    <div className="flex items-center space-x-2">
+                      <span className="text-[9px] font-mono leading-none font-bold text-zinc-500 bg-zinc-950 border border-zinc-850 px-1.5 py-0.5 rounded uppercase tracking-wider">{issue.id}</span>
+                      <span className={`text-[8px] font-mono leading-none px-1.5 py-0.5 rounded font-bold uppercase tracking-wider ${getSeverityBadge(issue.severity)}`}>
                         {issue.severity}
                       </span>
-                      <span className="text-[10px] font-mono text-slate-500 ml-auto leading-none mt-1 md:mt-0">{issue.timestamp}</span>
                     </div>
-                    <h4 className="text-sm font-semibold tracking-tight text-slate-100 font-sans leading-snug">
+                    <h4 className="text-xs font-semibold font-mono text-zinc-200 mt-1.5 truncate max-w-xl">
                       {issue.shortDesc}
                     </h4>
                   </div>
-                  <div className="shrink-0 leading-none mt-1 md:mt-0 self-center">
-                    <span className="text-slate-500 font-mono text-xl hover:text-slate-300">
-                      {isExpanded ? '−' : '+'}
-                    </span>
-                  </div>
-                </button>
+                </div>
+                <span className="text-zinc-500 font-mono text-lg shrink-0 select-none">{isExpanded ? '−' : '+'}</span>
+              </button>
 
-                {/* Expanded Detailed View */}
-                {isExpanded && (
-                  <div className="p-5 pt-0 border-t border-slate-800/80 space-y-6">
-                    {/* Excerpt transcript highlight */}
-                    <div className="space-y-1.5 mt-4">
-                      <span className="text-[9px] font-mono uppercase text-slate-400 block font-bold leading-none">Transcript Excerpt Context:</span>
-                      <div className="bg-slate-950 p-4 rounded-xl border border-slate-900 flex items-start space-x-2">
-                        <Quote className="w-4 h-4 text-slate-600 shrink-0 mt-0.5" />
-                        <p className="text-sm text-slate-300 italic font-mono leading-relaxed inline break-words pr-2">
-                          {issue.excerpt}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Factual breakdown description */}
-                    <div>
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-[#94a3b8] font-bold block mb-1">Evidentiary Infraction Details</span>
-                      <p className="text-sm text-slate-300 font-sans leading-relaxed font-light">{issue.details}</p>
-                    </div>
-
-                    {/* Legal citation framework */}
-                    <div>
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-[#94a3b8] font-bold block mb-1">Applicable Legal Standards</span>
-                      <div className="bg-slate-950 p-3 rounded-lg border border-slate-900 flex items-center justify-between text-xs font-mono text-slate-300">
-                        <span>{issue.applicableLaw}</span>
-                        {issue.citationUrl && (
-                          <a
-                            href={issue.citationUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-teal-400 hover:text-teal-300 flex items-center space-x-1"
-                          >
-                            <span>Standards Link</span>
-                            <span className="text-[10px]">&#8599;</span>
-                          </a>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Potential consequences list */}
-                    <div className="space-y-2">
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-rose-400 font-bold block leading-none">Potential Appellate Consequences:</span>
-                      <div className="space-y-1.5">
-                        {issue.consequences.map((cons, cIdx) => (
-                          <div key={cIdx} className="flex items-start text-xs font-sans text-slate-400 leading-relaxed pl-1">
-                            <CornerDownRight className="w-3.5 h-3.5 text-rose-500/80 mr-2 shrink-0 mt-0.5" />
-                            <span>{cons}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Recommended action protocols */}
-                    <div className="space-y-2">
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-bold block leading-none">Recommended Remediation Action Items:</span>
-                      <div className="space-y-1.5">
-                        {issue.recommendations.map((rec, rIdx) => (
-                          <div key={rIdx} className="flex items-start text-xs font-sans text-slate-300 leading-relaxed font-light">
-                            <ArrowRight className="w-3.5 h-3.5 text-emerald-500/80 mr-2 shrink-0 mt-0.5" />
-                            <span>{rec}</span>
-                          </div>
-                        ))}
-                      </div>
+              {isExpanded && (
+                <div className="p-4.5 pt-0 border-t border-zinc-850/60 space-y-4">
+                  <div className="space-y-1.5 mt-3">
+                    <span className="text-[9px] font-mono uppercase text-zinc-550 block font-bold leading-none">Excerpts:</span>
+                    <div className="bg-zinc-950 p-3 rounded-xl border border-zinc-850 flex items-start space-x-1.5">
+                      <Quote className="w-3.5 h-3.5 text-zinc-700 shrink-0 mt-0.5" />
+                      <p className="text-xs text-zinc-400 italic font-mono leading-normal pr-2">"{issue.excerpt}"</p>
                     </div>
                   </div>
-                )}
-              </div>
-            );
-          })
-        )}
+
+                  <div>
+                    <span className="text-[9px] font-mono uppercase text-zinc-550 block font-bold leading-none">Infraction details:</span>
+                    <p className="text-xs text-zinc-300 font-sans leading-normal mt-1">{issue.details}</p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-zinc-850 text-xs text-zinc-400 font-mono font-light">
+                    <div>
+                      <span className="text-[9px] font-mono uppercase text-rose-455 font-bold block leading-none">Strategic Threat:</span>
+                      <p className="text-xs text-zinc-400 leading-normal mt-1">{issue.consequences[0]}</p>
+                    </div>
+                    <div>
+                      <span className="text-[9px] font-mono uppercase text-emerald-400 font-bold block leading-none">Countermeasure Remediation:</span>
+                      <p className="text-xs text-zinc-300 font-sans mt-1">{issue.recommendations[0]}</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
+
     </div>
   );
 };

@@ -1,13 +1,17 @@
 import React from 'react';
-import { Gavel, Scale, Terminal, Database, FileText, Sparkles } from 'lucide-react';
+import { ChevronLeft, Menu, Type, Maximize2 } from 'lucide-react';
 
 interface HeaderProps {
   litigationPhase: string;
   forumCourt: string;
   caseName: string;
   docketNumber: string;
-  activeTab: string;
-  setActiveTab: (tab: string) => void;
+  isSidebarExpanded: boolean;
+  onToggleSidebar: () => void;
+  fontSize: 'text-xs' | 'text-sm' | 'text-base' | 'text-lg';
+  setFontSize: (size: 'text-xs' | 'text-sm' | 'text-base' | 'text-lg') => void;
+  fontFamily: 'font-sans' | 'font-serif' | 'font-mono';
+  setFontFamily: (family: 'font-sans' | 'font-serif' | 'font-mono') => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -15,79 +19,91 @@ export const Header: React.FC<HeaderProps> = ({
   forumCourt,
   caseName,
   docketNumber,
-  activeTab,
-  setActiveTab,
+  isSidebarExpanded,
+  onToggleSidebar,
+  fontSize,
+  setFontSize,
+  fontFamily,
+  setFontFamily,
 }) => {
-  const tabs = [
-    { id: 'dashboard', label: 'Dashboard', icon: Database },
-    { id: 'stage1', label: '1. Formatting', icon: FileText },
-    { id: 'stage2', label: '2. Linguistics', icon: Terminal },
-    { id: 'stage3', label: '3. Compliance (IRAC)', icon: Scale },
-    { id: 'stage4', label: '4. Issue Registry', icon: Gavel },
-    { id: 'stage5', label: '5. Appellate Brief', icon: FileText },
-    { id: 'stage6', label: '6. Self-Audit', icon: Scale },
-    { id: 'stage7', label: '7. Gemini Chat', icon: Sparkles },
-    { id: 'drive', label: '8. Google Drive', icon: Database },
-  ];
-
   return (
-    <header className="bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center py-4 space-y-4 md:space-y-0">
-          <div>
-            <div className="flex items-center space-x-2">
-              <span className="bg-teal-500/10 text-teal-400 text-xs font-mono px-2 py-0.5 rounded border border-teal-500/20 uppercase tracking-widest">
-                vΩ+ Supreme Execution
-              </span>
-              <span className="bg-slate-800 text-slate-400 text-[10px] font-mono px-1.5 py-0.5 rounded uppercase tracking-wider">
-                CLOS-Ω Kernel v2.0
+    <header className="bg-zinc-950 border-b border-zinc-900 sticky top-0 z-45 w-full px-4 sm:px-6 py-4">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+        {/* Title and Sidebar Toggle Button */}
+        <div className="flex items-center space-x-3.5 flex-1 min-w-0">
+          <button
+            onClick={onToggleSidebar}
+            id="toggle-sidebar-button"
+            className="p-2.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 rounded-xl transition duration-150 cursor-pointer flex items-center justify-center shrink-0"
+            title={isSidebarExpanded ? "Collapse Sidebar" : "Expand Sidebar"}
+          >
+            {isSidebarExpanded ? (
+              <ChevronLeft className="w-5 h-5 text-zinc-400" />
+            ) : (
+              <Menu className="w-5 h-5 text-zinc-400" />
+            )}
+          </button>
+          
+          <div className="min-w-0">
+            <div className="flex items-center space-x-2 flex-wrap gap-y-1">
+              <span className="bg-zinc-900 text-zinc-300 text-[10px] font-mono px-2 py-0.5 rounded border border-zinc-805 uppercase tracking-wider font-semibold">
+                Litigation Document Workspace
               </span>
             </div>
-            <h1 className="text-xl md:text-2xl font-semibold font-display tracking-tight text-slate-100 mt-1">
+            <h1 className="text-base font-bold text-zinc-100 mt-1 truncate max-w-2xl font-sans" title={caseName}>
               {caseName}
             </h1>
-            <p className="text-xs text-slate-400 font-mono mt-0.5">
-              Docket No: <span className="text-teal-400 font-medium">{docketNumber}</span> &bull; {forumCourt}
+            <p className="text-[11px] text-zinc-450 font-mono mt-0.5">
+              Docket No: <span className="text-blue-400 font-semibold">{docketNumber}</span> &bull; {forumCourt}
             </p>
-          </div>
-
-          <div className="flex flex-col md:flex-end text-left md:text-right space-y-1 bg-slate-950 p-3 rounded-lg border border-slate-800/80 w-full md:w-auto">
-            <div className="flex items-center justify-between md:justify-end space-x-2">
-              <span className="text-[10px] text-slate-500 font-mono uppercase tracking-wider">Litigation Phase:</span>
-              <span className="text-xs text-amber-400 font-mono uppercase font-semibold tracking-wide">
-                {litigationPhase}
-              </span>
-            </div>
-            <div className="flex items-center justify-between md:justify-end space-x-2">
-              <span className="text-[10px] text-slate-500 font-mono uppercase tracking-wider">Cognitive Grade:</span>
-              <span className="text-xs text-teal-400 font-mono font-medium tracking-wide">
-                SUPREME COURT SURVIVABLE
-              </span>
-            </div>
           </div>
         </div>
 
-        {/* Navigation Tabs */}
-        <div className="flex overflow-x-auto no-scrollbar space-x-1 pb-1 scroll-smooth">
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                id={`tab-${tab.id}`}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center space-x-2 px-4 py-2 border-b-2 text-xs font-mono tracking-wider transition-all duration-150 uppercase whitespace-nowrap ${
-                  isActive
-                    ? 'border-teal-500 text-teal-400 bg-teal-500/5 font-semibold'
-                    : 'border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-700'
-                }`}
-              >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-teal-400' : 'text-slate-500'}`} />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
+        {/* Global Typography Controls & Status badging panel */}
+        <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto shrink-0 justify-end">
+          {/* Typography configuration selectors */}
+          <div className="flex items-center space-x-2 bg-zinc-900/80 p-1 rounded-xl border border-zinc-800">
+            <div className="p-1.5 text-zinc-500 hover:text-zinc-300" title="Change typography settings">
+              <Type className="w-4 h-4" />
+            </div>
+            
+            {/* Font Type Select */}
+            <select
+              value={fontFamily}
+              onChange={(e) => setFontFamily(e.target.value as any)}
+              className="bg-zinc-950 text-zinc-300 border-none rounded-lg text-xs font-mono px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer text-center"
+              title="Font Family Settings"
+            >
+              <option value="font-sans">Inter (Sans)</option>
+              <option value="font-serif">Editorial (Serif)</option>
+              <option value="font-mono">JetBrains (Mono)</option>
+            </select>
+
+            <span className="h-4 w-px bg-zinc-800" />
+
+            {/* Font Size Select */}
+            <select
+              value={fontSize}
+              onChange={(e) => setFontSize(e.target.value as any)}
+              className="bg-zinc-950 text-zinc-300 border-none rounded-lg text-xs font-mono px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer text-center"
+              title="Font Size Settings"
+            >
+              <option value="text-xs">Small (XS)</option>
+              <option value="text-sm">Medium (SM)</option>
+              <option value="text-base">Large (LG)</option>
+              <option value="text-lg">X-Large (XL)</option>
+            </select>
+          </div>
+
+          {/* Quick status badge */}
+          <div className="flex items-center bg-zinc-90 w-full sm:w-auto shadow-sm p-2 px-3 rounded-xl border border-zinc-800/80 justify-between sm:justify-end gap-3.5 text-right shrink-0">
+            <div className="flex items-center space-x-1">
+              <span className="text-[9px] text-zinc-500 font-mono uppercase tracking-wider">Phase:</span>
+              <span className="text-xs text-blue-400 font-mono font-semibold truncate max-w-[130px]" title={litigationPhase}>
+                {litigationPhase}
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     </header>

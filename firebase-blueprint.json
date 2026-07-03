@@ -1,0 +1,59 @@
+{
+  "entities": {
+    "CaseDefinition": {
+      "title": "CaseDefinition",
+      "description": "Represents a single active court litigation case",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "docketNumber": { "type": "string" },
+        "forumCourt": { "type": "string" },
+        "litigationPhase": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "docketNumber"]
+    },
+    "TranscriptBlock": {
+      "title": "TranscriptBlock",
+      "description": "Represents a segment of parsed court transcript",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "caseId": { "type": "string" },
+        "title": { "type": "string" },
+        "rawContent": { "type": "string" },
+        "correctedContent": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "caseId", "title", "rawContent"]
+    },
+    "AppellateBrief": {
+      "title": "AppellateBrief",
+      "description": "Legal appellate report containing IRAC and court briefs",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "caseId": { "type": "string" },
+        "briefText": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "caseId", "briefText"]
+    }
+  },
+  "firestore": {
+    "/cases/{caseId}": {
+      "schema": "CaseDefinition",
+      "description": "Legal litigation cases"
+    },
+    "/cases/{caseId}/transcripts/{transcriptId}": {
+      "schema": "TranscriptBlock",
+      "description": "Transcript blocks ingested or loaded for analysis"
+    },
+    "/cases/{caseId}/briefs/{briefId}": {
+      "schema": "AppellateBrief",
+      "description": "Appellate briefs crafted for each case"
+    }
+  }
+}

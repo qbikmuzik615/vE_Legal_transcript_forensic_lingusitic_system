@@ -1,0 +1,64 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default Deny All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reuseable global helpers for extreme protection
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Cases collection rules
+    match /cases/{caseId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() 
+        && isValidId(caseId)
+        && request.resource.data.name is string 
+        && request.resource.data.name.size() <= 1000
+        && request.resource.data.docketNumber is string
+        && request.resource.data.docketNumber.size() <= 200;
+        
+      allow update: if isSignedIn() 
+        && request.resource.data.name is string 
+        && request.resource.data.name.size() <= 1000;
+        
+      allow delete: if isSignedIn();
+    }
+
+    // Transcripts sub-collection rules
+    match /cases/{caseId}/transcripts/{transcriptId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && isValidId(transcriptId)
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 1000
+        && request.resource.data.rawContent is string;
+        
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
+    }
+
+    // Briefs sub-collection rules
+    match /cases/{caseId}/briefs/{briefId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && isValidId(briefId)
+        && request.resource.data.briefText is string;
+        
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
+    }
+  }
+}

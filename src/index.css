@@ -9,7 +9,7 @@
 
 @layer base {
   body {
-    @apply font-sans bg-slate-950 text-slate-100 antialiased selection:bg-teal-500 selection:text-slate-950;
+    @apply font-sans bg-zinc-950 text-zinc-100 antialiased selection:bg-blue-900/40 selection:text-blue-200;
   }
 }
 

@@ -1,200 +1,164 @@
 import React, { useState } from 'react';
 import { RISK_MATRIX_DATA, STRATEGIC_PERSPECTIVES } from '../analysis/appellateReport';
-import { Eye, ShieldAlert, Award, AlertTriangle, FileText, ArrowRight, TrendingUp } from 'lucide-react';
+import { Eye, ShieldAlert, Award, FileText, ArrowRight, Download, TrendingUp } from 'lucide-react';
 
 export const Stage5Appellate: React.FC = () => {
   const [activePersona, setActivePersona] = useState<string>('OPPOSING_COUNSEL');
 
   const selectedPerspective = STRATEGIC_PERSPECTIVES.find((p) => p.persona === activePersona) || STRATEGIC_PERSPECTIVES[0];
 
-  const getMetricColor = (score: number, invert = false) => {
-    const isBad = invert ? score > 60 : score < 40;
-    const isWarn = invert ? (score > 35 && score <= 60) : (score >= 40 && score <= 65);
-    
-    if (isBad) return 'bg-rose-500 text-rose-400';
-    if (isWarn) return 'bg-amber-400 text-amber-400';
-    return 'bg-emerald-500 text-emerald-450';
-  };
-
   const getMetricBorderColor = (score: number, invert = false) => {
     const isBad = invert ? score > 60 : score < 40;
-    const isWarn = invert ? (score > 35 && score <= 60) : (score >= 40 && score <= 65);
-    
-    if (isBad) return 'border-rose-500/20 bg-rose-500/5';
-    if (isWarn) return 'border-amber-500/20 bg-amber-500/5';
-    return 'border-emerald-500/20 bg-emerald-500/5';
+    if (isBad) return 'border-rose-950 bg-rose-950/5';
+    return 'border-zinc-850 bg-zinc-950/20';
+  };
+
+  const getMetricColor = (score: number, invert = false) => {
+    const isBad = invert ? score > 60 : score < 40;
+    if (isBad) return 'bg-rose-550';
+    return 'bg-teal-500';
+  };
+
+  const downloadAppellateBrief = () => {
+    const textContent = `# STAGE 5 APPELLATE STRATEGIC BRIEF PREVIEW\n\n` +
+      `## General Trial Risk Metrics\n` +
+      `- Legal Merit rating: ${RISK_MATRIX_DATA.legalMeritScore}%\n` +
+      `- Evidentiary Strength indices: ${RISK_MATRIX_DATA.evidentiaryStrengthScore}%\n` +
+      `- Procedural Vulnerability probability: ${RISK_MATRIX_DATA.proceduralVulnerabilityScore}%\n` +
+      `- Summary Reversal rating: ${RISK_MATRIX_DATA.appellateReversalRisk}%\n\n` +
+      `## Mock Advocate Perspectives & Strategic Stances\n\n` +
+      STRATEGIC_PERSPECTIVES.map(p => `### ${p.title} (Role: ${p.persona})\n` +
+        `- **Stance**: "${p.stance}"\n` +
+        `- **Core Arguments**: ${p.coreArguments.map(arg => `\n  * ${arg}`).join('')}\n` +
+        `- **Gaps Exposed**: ${p.vulnerabilitiesUncovered.map(vuln => `\n  * ${vuln}`).join('')}\n` +
+        `- **Recommended Actions**: ${p.tacticalCountermoves.map(m => `\n  * ${m}`).join('')}`).join('\n\n---\n\n');
+
+    const blob = new Blob([textContent], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `Appellate_Strategic_Brief.md`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   return (
-    <div className="space-y-8">
-      {/* 5.1 Quantitative Litigation Risk Matrix */}
-      <div>
-        <h3 className="text-xs uppercase font-mono font-bold tracking-wider text-slate-400 mb-4 flex items-center space-x-2">
-          <TrendingUp className="w-4 h-4 text-indigo-400" />
-          <span>Quantitative Litigation Risk Matrix Metrics</span>
-        </h3>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* Legal Merit Score */}
-          <div className={`p-4 rounded-xl border flex flex-col justify-between space-y-3 ${getMetricBorderColor(RISK_MATRIX_DATA.legalMeritScore)}`}>
-            <div className="space-y-1">
-              <span className="text-[10px] font-mono uppercase text-slate-500 tracking-wider">Legal Merit Rating</span>
-              <p className="text-xl font-bold font-mono leading-none">{RISK_MATRIX_DATA.legalMeritScore}%</p>
-            </div>
-            <div className="space-y-1">
-              <div className="w-full bg-slate-950 h-1.5 rounded-full overflow-hidden">
-                <div style={{ width: `${RISK_MATRIX_DATA.legalMeritScore}%` }} className={`h-full rounded-full ${getMetricColor(RISK_MATRIX_DATA.legalMeritScore).split(' ')[0]}`} />
-              </div>
-              <span className="text-[9px] font-mono text-slate-500">Voluntary underemployment weakness</span>
-            </div>
-          </div>
-
-          {/* Evidentiary Strength Score */}
-          <div className={`p-4 rounded-xl border flex flex-col justify-between space-y-3 ${getMetricBorderColor(RISK_MATRIX_DATA.evidentiaryStrengthScore)}`}>
-            <div className="space-y-1">
-              <span className="text-[10px] font-mono uppercase text-slate-500 tracking-wider">Evidentiary Strength Score</span>
-              <p className="text-xl font-bold font-mono leading-none">{RISK_MATRIX_DATA.evidentiaryStrengthScore}%</p>
-            </div>
-            <div className="space-y-1">
-              <div className="w-full bg-slate-950 h-1.5 rounded-full overflow-hidden">
-                <div style={{ width: `${RISK_MATRIX_DATA.evidentiaryStrengthScore}%` }} className={`h-full rounded-full ${getMetricColor(RISK_MATRIX_DATA.evidentiaryStrengthScore).split(' ')[0]}`} />
-              </div>
-              <span className="text-[9px] font-mono text-slate-500">Uncertified drug testing gaps</span>
-            </div>
-          </div>
-
-          {/* Procedural Vulnerability Score */}
-          <div className={`p-4 rounded-xl border flex flex-col justify-between space-y-3 ${getMetricBorderColor(RISK_MATRIX_DATA.proceduralVulnerabilityScore, true)}`}>
-            <div className="space-y-1">
-              <span className="text-[10px] font-mono uppercase text-slate-500 tracking-wider">Procedural Vulnerability</span>
-              <p className="text-xl font-bold font-mono leading-none">{RISK_MATRIX_DATA.proceduralVulnerabilityScore}%</p>
-            </div>
-            <div className="space-y-1">
-              <div className="w-full bg-slate-950 h-1.5 rounded-full overflow-hidden">
-                <div style={{ width: `${RISK_MATRIX_DATA.proceduralVulnerabilityScore}%` }} className={`h-full rounded-full ${getMetricColor(RISK_MATRIX_DATA.proceduralVulnerabilityScore, true).split(' ')[0]}`} />
-              </div>
-              <span className="text-[9px] font-mono text-slate-500">Hearsay affidavit strike exposure</span>
-            </div>
-          </div>
-
-          {/* Appellate Reversal Risk */}
-          <div className={`p-4 rounded-xl border flex flex-col justify-between space-y-3 ${getMetricBorderColor(40, true)}`}>
-            <div className="space-y-1">
-              <span className="text-[10px] font-mono uppercase text-slate-500 tracking-wider">Appellate Reversal Risk</span>
-              <p className="text-xl font-bold font-mono leading-none">{RISK_MATRIX_DATA.appellateReversalRisk}%</p>
-            </div>
-            <div className="space-y-1">
-              <div className="w-full bg-slate-950 h-1.5 rounded-full overflow-hidden">
-                <div style={{ width: `${RISK_MATRIX_DATA.appellateReversalRisk}%` }} className="h-full rounded-full bg-emerald-500" />
-              </div>
-              <span className="text-[9px] font-mono text-slate-500">High judicial support discretion</span>
-            </div>
-          </div>
+    <div className="space-y-6">
+      
+      {/* Exporter Area */}
+      <div className="bg-gradient-to-r from-teal-950/15 to-zinc-900 border border-zinc-850 rounded-2xl p-4.5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h3 className="text-xs uppercase font-mono font-bold tracking-wider text-teal-400 flex items-center gap-1.5">
+            <TrendingUp className="w-4 h-4" />
+            <span>Stage 5 Appellate Strategy & Citations Exporter</span>
+          </h3>
+          <p className="text-xs text-zinc-400 font-sans mt-0.5">
+            Dumping Bluebook evidentiary citation guides, procedural error indices, and ruling prediction risk vectors.
+          </p>
         </div>
+        <button
+          onClick={downloadAppellateBrief}
+          className="w-full sm:w-auto bg-zinc-90 w hover:bg-zinc-800 border border-zinc-800 text-zinc-300 font-mono text-xs uppercase px-4 py-2 rounded-xl transition cursor-pointer flex items-center justify-center space-x-2"
+        >
+          <Download className="w-3.5 h-3.5 text-teal-400" />
+          <span>Download Mock Strategic Brief</span>
+        </button>
       </div>
 
-      {/* 5.2 Multi-Perspective Strategic analysis */}
-      <div>
-        <h3 className="text-xs uppercase font-mono font-bold tracking-wider text-slate-400 mb-4 flex items-center space-x-2">
-          <Eye className="w-4 h-4 text-teal-400" />
-          <span>Multi-Perspective Adversarial Simulation</span>
-        </h3>
+      {/* Quantitative Risks row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {[
+          { label: "Legal Merit Rating", value: RISK_MATRIX_DATA.legalMeritScore, desc: "Restored drug screen mandates" },
+          { label: "Evidentiary Strength", value: RISK_MATRIX_DATA.evidentiaryStrengthScore, desc: "Lacking written commercial logs" },
+          { label: "Procedural Vulnerability", value: RISK_MATRIX_DATA.proceduralVulnerabilityScore, desc: "Hearsay attorney testimony", invert: true },
+          { label: "Appellate Reversal Risk", value: RISK_MATRIX_DATA.appellateReversalRisk, desc: "High judicial discretion", invert: true }
+        ].map((item, idx) => (
+          <div key={idx} className={`p-4 rounded-2xl border flex flex-col justify-between space-y-3.5 ${getMetricBorderColor(item.value, item.invert)}`}>
+            <div className="space-y-1">
+              <span className="text-[10px] font-mono uppercase text-zinc-500 tracking-wider font-bold block">{item.label}</span>
+              <p className="text-xl font-bold font-mono leading-none text-zinc-100">{item.value}%</p>
+            </div>
+            <div className="space-y-1 text-[10px] font-mono">
+              <div className="w-full bg-zinc-950 h-1 rounded-full overflow-hidden">
+                <div style={{ width: `${item.value}%` }} className={`h-full rounded-full ${getMetricColor(item.value, item.invert)}`} />
+              </div>
+              <span className="text-zinc-500 scale-95 block origin-left truncate">{item.desc}</span>
+            </div>
+          </div>
+        ))}
+      </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Persona selector tabs */}
-          <div className="space-y-2 lg:col-span-1">
+      {/* Multi-Perspective split panel */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        
+        {/* Personas lists */}
+        <div className="space-y-2 lg:col-span-1">
+          <span className="text-[10px] uppercase font-mono text-zinc-550 px-1 font-bold block">Adversarial Simulation Personas</span>
+          <div className="space-y-2">
             {STRATEGIC_PERSPECTIVES.map((pers) => {
               const isActive = pers.persona === activePersona;
               return (
                 <button
                   key={pers.persona}
                   onClick={() => setActivePersona(pers.persona)}
-                  className={`w-full text-left p-4 rounded-xl border transition flex items-start space-x-3 text-xs ${
+                  className={`w-full text-left p-3.5 rounded-xl border transition-all flex flex-col space-y-1 text-xs cursor-pointer ${
                     isActive
                       ? 'bg-teal-500/10 border-teal-500/30 text-teal-300 font-medium'
-                      : 'bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-700 hover:text-slate-350'
+                      : 'bg-zinc-900 border-zinc-855 text-zinc-500 hover:border-zinc-700 hover:text-zinc-200'
                   }`}
                 >
-                  <FileText className={`w-4 h-4 shrink-0 mt-0.5 ${isActive ? 'text-teal-400' : 'text-slate-500'}`} />
-                  <div className="space-y-1">
-                    <span className="text-[9px] font-mono uppercase tracking-wider font-semibold block text-slate-400">
-                      {pers.persona === 'OPPOSING_COUNSEL'
-                        ? 'Wife\'s Counsel (Beeson)'
-                        : pers.persona === 'APPELLATE_REVIEW'
-                        ? 'Appellate Panel'
-                        : pers.persona === 'JUDICIAL_PERSPECTIVE'
-                        ? 'Presiding Judge'
-                        : 'Neutral Mediator'}
-                    </span>
-                    <p className="font-sans font-light text-slate-300 line-clamp-1">{pers.title}</p>
-                  </div>
+                  <span className="font-mono text-[9px] uppercase tracking-wider font-bold">
+                    {pers.persona === 'OPPOSING_COUNSEL'
+                      ? "Wife's Attorney (Beeson)"
+                      : pers.persona === 'APPELLATE_REVIEW'
+                      ? 'Appellate Judicial Panel'
+                      : pers.persona === 'JUDICIAL_PERSPECTIVE'
+                      ? 'Presiding Trial Judge'
+                      : 'Neutral Settlement Mediator'}
+                  </span>
+                  <p className="font-sans font-light text-zinc-350 line-clamp-1 truncate">{pers.title}</p>
                 </button>
               );
             })}
           </div>
+        </div>
 
-          {/* Active Persona Details */}
-          <div className="bg-slate-900 p-6 rounded-2xl border border-slate-800 lg:col-span-2 space-y-6">
-            <div className="border-b border-slate-800 pb-4">
-              <span className="text-[9px] font-mono text-teal-400 uppercase tracking-widest leading-none block mb-1">Active Advocate Position</span>
-              <h4 className="text-base font-semibold text-slate-100 font-sans leading-snug">
-                {selectedPerspective.title}
-              </h4>
-            </div>
+        {/* Persona detailed results */}
+        <div className="bg-zinc-900 p-5 rounded-2xl border border-zinc-805 lg:col-span-2 space-y-4">
+          <div className="border-b border-zinc-800 pb-3">
+            <span className="text-[9px] font-mono text-teal-400 uppercase tracking-widest block mb-0.5">Perspective Position</span>
+            <h4 className="text-sm font-semibold text-zinc-100 font-sans leading-snug">
+              {selectedPerspective.title}
+            </h4>
+          </div>
 
-            {/* Core stance description */}
-            <div className="space-y-1">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-[#94a3b8] font-bold block mb-1">Core Legal Stance</span>
-              <p className="text-sm font-sans italic text-slate-300 border-l px-4 border-teal-500 leading-relaxed font-light">{selectedPerspective.stance}</p>
-            </div>
+          <p className="text-xs text-zinc-300 border-l-2 p-3 pl-4 border-teal-500 bg-zinc-950 rounded-r-xl leading-relaxed italic font-light">
+            "{selectedPerspective.stance}"
+          </p>
 
-            {/* Crucial arguments */}
-            <div className="space-y-3">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-[#94a3b8] font-bold block mb-1.5">Key Arguments & Fact Anchors:</span>
-              <div className="space-y-2">
-                {selectedPerspective.coreArguments.map((arg, idx) => (
-                  <div key={idx} className="flex items-start text-xs font-sans text-slate-450 leading-relaxed font-light pl-1">
-                    <span className="text-teal-400 font-bold mr-2">{idx + 1}.</span>
-                    <span>{arg}</span>
-                  </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono font-light leading-relaxed">
+            <div>
+              <span className="text-[9px] font-mono uppercase text-rose-455 font-bold block mb-1">Identified Gaps:</span>
+              <ul className="space-y-1 list-disc list-inside text-zinc-400">
+                {selectedPerspective.vulnerabilitiesUncovered.slice(0, 2).map((vuln, idx) => (
+                  <li key={idx} className="truncate" title={vuln}>{vuln}</li>
                 ))}
-              </div>
+              </ul>
             </div>
-
-            {/* Vulnerabilities identified by persona */}
-            <div className="space-y-3 pt-3 border-t border-slate-800/80">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-rose-400 font-bold block mb-1.5 flex items-center space-x-1.5">
-                <ShieldAlert className="w-3.5 h-3.5 text-rose-500" />
-                <span>Tactical Gaps Exposed:</span>
-              </span>
-              <div className="space-y-2">
-                {selectedPerspective.vulnerabilitiesUncovered.map((vuln, idx) => (
-                  <div key={idx} className="flex items-start text-xs font-sans text-slate-400 leading-relaxed pl-1">
-                    <span className="text-rose-400 font-bold mr-2">&bull;</span>
-                    <span>{vuln}</span>
-                  </div>
+            <div>
+              <span className="text-[9px] font-mono uppercase text-emerald-400 font-bold block mb-1">Recommended Response:</span>
+              <ul className="space-y-1 list-disc list-inside text-zinc-300">
+                {selectedPerspective.tacticalCountermoves.slice(0, 2).map((m, idx) => (
+                  <li key={idx} className="truncate" title={m}>{m}</li>
                 ))}
-              </div>
-            </div>
-
-            {/* Tactical countermoves */}
-            <div className="space-y-3 pt-3 border-t border-slate-800/80">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-bold block mb-1.5 flex items-center space-x-1.5">
-                <Award className="w-3.5 h-3.5 text-emerald-500" />
-                <span>Strategic Countermeasures Recommended</span>
-              </span>
-              <div className="space-y-2">
-                {selectedPerspective.tacticalCountermoves.map((move, idx) => (
-                  <div key={idx} className="flex items-start text-xs font-sans text-slate-300 leading-relaxed pl-1 font-light">
-                    <ArrowRight className="w-3.5 h-3.5 text-emerald-500 mr-2 shrink-0 mt-0.5" />
-                    <span>{move}</span>
-                  </div>
-                ))}
-              </div>
+              </ul>
             </div>
           </div>
         </div>
+
       </div>
+
     </div>
   );
 };
